@@ -50,14 +50,7 @@ for (const [locale, catalog, currency, fare, timeZone, day, hour] of markets) {
   test(locale + " catalogue has complete messages and locale-appropriate plural forms", () => {
     const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
     const expectedKeys = [...requiredKeys, ...categories.map((category) => "count_" + category)];
-    // Retired policy keys may remain in target catalogs until CoRoid updates them.
-    if (locale !== "en-US" && Object.keys(catalog).some((key) => key.startsWith("bikes_"))) {
-      expectedKeys.push(...categories.map((category) => "bikes_" + category));
-    }
-    if (locale === "en-US" || Object.keys(catalog).some((key) => key.startsWith("bicyclePolicy_"))) {
-      expectedKeys.push(...categories.map((category) => "bicyclePolicy_" + category));
-    }
-    if (locale === "en-US" || Object.hasOwn(catalog, "lock")) expectedKeys.push("lock");
+    expectedKeys.push(...categories.map((category) => "bicyclePolicy_" + category), "lock");
     assert.deepEqual(Object.keys(catalog).sort(), expectedKeys.sort());
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(value.trim(), key);
