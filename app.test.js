@@ -117,7 +117,7 @@ test("route, departure and seats are localized around intact IDs", () => {
 });
 
 test("every locale keeps every DOM id, form field and state attribute", () => {
-  const ids = ["route", "when", "count", "selection", "passenger", "postal", "total", "hold", "status"];
+  const ids = ["route", "when", "bikes", "count", "selection", "passenger", "postal", "total", "hold", "status"];
   for (const locale of SUPPORTED_LOCALES) {
     const html = render(locale, STATES.several);
     for (const id of [...ids, ...DECK.flat()]) {
@@ -205,6 +205,36 @@ test("every status message renders in the active language", () => {
     }
   }
   assert.equal(text(render("en-US"), "status"), "", "no message until there is one");
+});
+
+test("#bikes shows the whole bicycle policy in every state and #status stays intact", () => {
+  const bikes = {
+    "en-US": "Each sailing allows up to 2 bicycles. No reservation is required.",
+    "sv-SE": "Högst 2 cyklar får tas med på varje avgång. Ingen bokning krävs.",
+    "ja-JP": "各便に持ち込める自転車は2台までです。ご予約は不要です。",
+  };
+  const held = { id: "status.held", values: { name: "Åsa Öberg", minutes: 10 } };
+  const confirmation = {
+    "en-US": "Thank you, Åsa Öberg. Your seats are held for 10 minutes.",
+    "sv-SE": "Tack, Åsa Öberg. Dina platser är reserverade i 10 minuter.",
+    "ja-JP": "Åsa Öberg様、ありがとうございます。座席を10分間仮押さえしました。",
+  };
+  const states = [
+    ...Object.values(STATES),
+    { seats: ["C2"], status: { id: "error.seatLimit", values: { max: 6 } } },
+    { seats: ["C2"], status: held },
+  ];
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const state of states) {
+      const html = render(locale, state);
+      const label = `${locale} ${state.status?.id ?? `${state.seats.length} seats`}`;
+      // One message rendered as one text node, not a sentence pieced together.
+      assert.match(html, /<p id="bikes">[^<]+<\/p>/, label);
+      assert.equal(text(html, "bikes"), bikes[locale], label);
+    }
+    // The hold confirmation is unchanged and does not absorb the policy.
+    assert.equal(text(render(locale, { seats: ["C2"], status: held }), "status"), confirmation[locale], locale);
+  }
 });
 
 test("interpolated names are isolated, escaped and kept from page translation", () => {

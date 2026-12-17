@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  BICYCLES_PER_SAILING,
   DECK,
   DEPARTURE,
   HOLD_MINUTES,
@@ -27,6 +28,10 @@ test("operational facts are unchanged from english-v1", () => {
     Array.from("ABCDEF").flatMap((row) => [1, 2, 3, 4].map((n) => row + n)),
   );
   assert.deepEqual([...TAKEN], ["A3", "B1", "D2", "D3", "F4"]);
+});
+
+test("each sailing allows up to 2 bicycles", () => {
+  assert.equal(BICYCLES_PER_SAILING, 2);
 });
 
 test("passenger names in any script are accepted", () => {

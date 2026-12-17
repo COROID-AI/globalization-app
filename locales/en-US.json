@@ -4,6 +4,7 @@
   "language.label": "Language",
   "heading": "Choose your seats",
   "route": "{origin} to {destination}",
+  "bikes.policy": "Each sailing allows up to {limit, plural, one {# bicycle} other {# bicycles}}. No reservation is required.",
   "deck.label": "Passenger deck",
   "deck.front": "Front of ferry",
   "seat.label": "Seat {seat}",

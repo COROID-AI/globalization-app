@@ -80,8 +80,12 @@ h2 {
   font-weight: 600;
 }
 time,
-small {
+small,
+#bikes {
   color: #436073;
+}
+#bikes {
+  margin: 4px 0 0;
 }
 .layout {
   margin-top: 32px;

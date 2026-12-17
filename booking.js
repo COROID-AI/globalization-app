@@ -15,6 +15,8 @@ export const DECK = Object.freeze(
 export const TAKEN = new Set(["A3", "B1", "D2", "D3", "F4"]);
 export const MAX_SEATS = 6;
 export const HOLD_MINUTES = 10;
+/** Bicycles allowed on each sailing, in total; they need no reservation. */
+export const BICYCLES_PER_SAILING = 2;
 
 const SEATS = new Set(DECK.flat());
 

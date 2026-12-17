@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { CATALOGS, SUPPORTED_LOCALES, createI18n, resolveLocale } from "./i18n.js";
 import {
+  BICYCLES_PER_SAILING,
   DECK,
   DEPARTURE,
   ROUTE,
@@ -87,6 +88,7 @@ export function BookingView({ locale, seats, status, form, onToggleSeat, onSwitc
       <time id="when" dateTime={DEPARTURE}>
         {i18n.formatDateTime(DEPARTURE)}
       </time>
+      <p id="bikes">{t("bikes.policy", { limit: BICYCLES_PER_SAILING })}</p>
       <div className="layout">
         <section aria-label={t("deck.label")}>
           <div className="boat">

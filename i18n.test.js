@@ -211,6 +211,41 @@ test("operational facts reach every language through placeholders", () => {
   );
 });
 
+test("the bicycle policy is one whole message with a named plural limit", () => {
+  const expected = {
+    "en-US": [
+      "Each sailing allows up to 1 bicycle. No reservation is required.",
+      "Each sailing allows up to 2 bicycles. No reservation is required.",
+    ],
+    "sv-SE": [
+      "Högst 1 cykel får tas med på varje avgång. Ingen bokning krävs.",
+      "Högst 2 cyklar får tas med på varje avgång. Ingen bokning krävs.",
+    ],
+    "ja-JP": [
+      "各便に持ち込める自転車は1台までです。ご予約は不要です。",
+      "各便に持ち込める自転車は2台までです。ご予約は不要です。",
+    ],
+  };
+  for (const locale of SUPPORTED_LOCALES) {
+    const message = CATALOGS[locale]["bikes.policy"];
+    const nodes = parseMessage(message);
+    // The limit arrives through {limit}; no translation hard-codes a number.
+    assert.deepEqual([...placeholderNames(nodes)], ["limit"], locale);
+    assert.deepEqual(
+      plurals(nodes).map((plural) => plural.name),
+      ["limit"],
+      locale,
+    );
+    assert.doesNotMatch(message, /\p{Nd}/u, locale);
+    const { t } = createI18n(locale);
+    assert.deepEqual(
+      [1, 2].map((limit) => t("bikes.policy", { limit })),
+      expected[locale],
+      locale,
+    );
+  }
+});
+
 test("message syntax: plurals, exact matches, nesting, numbers and quoting", () => {
   const items = "{n, plural, =0 {none} one {# item} other {# items}}";
   assert.equal(formatMessage("en-US", items, { n: 0 }), "none");
