@@ -214,16 +214,16 @@ test("operational facts reach every language through placeholders", () => {
 test("the bicycle policy is one whole message with a named plural limit", () => {
   const expected = {
     "en-US": [
-      "Each sailing allows up to 1 bicycle. No reservation is required.",
-      "Each sailing allows up to 2 bicycles. No reservation is required.",
+      "Each sailing allows up to 1 bicycle. Advance reservation is required.",
+      "Each sailing allows up to 2 bicycles. Advance reservation is required.",
     ],
     "sv-SE": [
-      "Högst 1 cykel får tas med på varje avgång. Ingen bokning krävs.",
-      "Högst 2 cyklar får tas med på varje avgång. Ingen bokning krävs.",
+      "Högst 1 cykel får tas med på varje avgång. Förhandsbokning krävs.",
+      "Högst 2 cyklar får tas med på varje avgång. Förhandsbokning krävs.",
     ],
     "ja-JP": [
-      "各便に持ち込める自転車は1台までです。ご予約は不要です。",
-      "各便に持ち込める自転車は2台までです。ご予約は不要です。",
+      "各便に持ち込める自転車は1台までです。事前のご予約が必要です。",
+      "各便に持ち込める自転車は2台までです。事前のご予約が必要です。",
     ],
   };
   for (const locale of SUPPORTED_LOCALES) {
@@ -243,6 +243,32 @@ test("the bicycle policy is one whole message with a named plural limit", () => 
       expected[locale],
       locale,
     );
+  }
+});
+
+test("the lock note is a whole message of its own, separate from the policy", () => {
+  const expected = {
+    "en-US": "Bring your own lock.",
+    "sv-SE": "Ta med eget lås.",
+    "ja-JP": "自転車用の鍵はご自身でご用意ください。",
+  };
+  for (const locale of SUPPORTED_LOCALES) {
+    const note = CATALOGS[locale]["bikes.lock"];
+    // One literal sentence with no placeholders.
+    assert.deepEqual(parseMessage(note), [expected[locale]], locale);
+    assert.equal(createI18n(locale).t("bikes.lock"), expected[locale], locale);
+    assert.ok(!CATALOGS[locale]["bikes.policy"].includes(note), `${locale} policy repeats the note`);
+  }
+});
+
+test("the retired no-reservation bicycle copy is gone from every catalog", () => {
+  // Bicycles need an advance reservation now. "No reservation is required."
+  // and its translations must not return under any message id.
+  const retired = /no reservation|ingen bokning|予約は不要/i;
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const [id, message] of Object.entries(CATALOGS[locale])) {
+      assert.doesNotMatch(message, retired, `${locale} ${id}`);
+    }
   }
 });
 

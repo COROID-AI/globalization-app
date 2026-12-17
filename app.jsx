@@ -89,6 +89,7 @@ export function BookingView({ locale, seats, status, form, onToggleSeat, onSwitc
         {i18n.formatDateTime(DEPARTURE)}
       </time>
       <p id="bikes">{t("bikes.policy", { limit: BICYCLES_PER_SAILING })}</p>
+      <p id="lock">{t("bikes.lock")}</p>
       <div className="layout">
         <section aria-label={t("deck.label")}>
           <div className="boat">

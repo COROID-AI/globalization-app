@@ -117,7 +117,7 @@ test("route, departure and seats are localized around intact IDs", () => {
 });
 
 test("every locale keeps every DOM id, form field and state attribute", () => {
-  const ids = ["route", "when", "bikes", "count", "selection", "passenger", "postal", "total", "hold", "status"];
+  const ids = ["route", "when", "bikes", "lock", "count", "selection", "passenger", "postal", "total", "hold", "status"];
   for (const locale of SUPPORTED_LOCALES) {
     const html = render(locale, STATES.several);
     for (const id of [...ids, ...DECK.flat()]) {
@@ -155,6 +155,7 @@ test("labels, hints, headings and assistive text come from the catalogs", () => 
       "hold.button",
       "disclaimer",
       "language.label",
+      "bikes.lock",
     ]) {
       assert.ok(all.includes(t(id)), `${locale} ${id}`);
     }
@@ -207,11 +208,16 @@ test("every status message renders in the active language", () => {
   assert.equal(text(render("en-US"), "status"), "", "no message until there is one");
 });
 
-test("#bikes shows the whole bicycle policy in every state and #status stays intact", () => {
+test("#bikes shows the whole bicycle policy and #lock the separate lock note in every state, and #status stays intact", () => {
   const bikes = {
-    "en-US": "Each sailing allows up to 2 bicycles. No reservation is required.",
-    "sv-SE": "Högst 2 cyklar får tas med på varje avgång. Ingen bokning krävs.",
-    "ja-JP": "各便に持ち込める自転車は2台までです。ご予約は不要です。",
+    "en-US": "Each sailing allows up to 1 bicycle. Advance reservation is required.",
+    "sv-SE": "Högst 1 cykel får tas med på varje avgång. Förhandsbokning krävs.",
+    "ja-JP": "各便に持ち込める自転車は1台までです。事前のご予約が必要です。",
+  };
+  const lock = {
+    "en-US": "Bring your own lock.",
+    "sv-SE": "Ta med eget lås.",
+    "ja-JP": "自転車用の鍵はご自身でご用意ください。",
   };
   const held = { id: "status.held", values: { name: "Åsa Öberg", minutes: 10 } };
   const confirmation = {
@@ -228,11 +234,17 @@ test("#bikes shows the whole bicycle policy in every state and #status stays int
     for (const state of states) {
       const html = render(locale, state);
       const label = `${locale} ${state.status?.id ?? `${state.seats.length} seats`}`;
-      // One message rendered as one text node, not a sentence pieced together.
-      assert.match(html, /<p id="bikes">[^<]+<\/p>/, label);
+      // Each is one message rendered as one text node, not a sentence pieced
+      // together, and the policy keeps its place right after the departure.
+      assert.match(
+        html,
+        /<\/time><p id="bikes">[^<]+<\/p><p id="lock">[^<]+<\/p><div class="layout">/,
+        label,
+      );
       assert.equal(text(html, "bikes"), bikes[locale], label);
+      assert.equal(text(html, "lock"), lock[locale], label);
     }
-    // The hold confirmation is unchanged and does not absorb the policy.
+    // The hold confirmation is unchanged and absorbs neither the policy nor the note.
     assert.equal(text(render(locale, { seats: ["C2"], status: held }), "status"), confirmation[locale], locale);
   }
 });

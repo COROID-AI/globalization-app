@@ -46,17 +46,25 @@ test("the page declares the requested language and title over HTTP", async (t) =
   assert.equal(css.headers.get("content-language"), null);
 });
 
-test("every translation ships inside dist/app.js", async () => {
+/** The text of dist/app.js, where esbuild writes non-ASCII characters as escapes. */
+async function readBundle() {
   const bundle = await readFile(new URL("./dist/app.js", import.meta.url), "utf8");
-  // esbuild writes non-ASCII characters as escapes.
-  const text = bundle.replace(/\\(?:u\{([\da-f]+)\}|u([\da-f]{4})|x([\da-f]{2}))/gi, (_, a, b, c) =>
+  return bundle.replace(/\\(?:u\{([\da-f]+)\}|u([\da-f]{4})|x([\da-f]{2}))/gi, (_, a, b, c) =>
     String.fromCodePoint(parseInt(a ?? b ?? c, 16)),
   );
+}
+
+test("every translation ships inside dist/app.js", async () => {
+  const text = await readBundle();
   for (const [locale, catalog] of Object.entries(CATALOGS)) {
     for (const [id, message] of Object.entries(catalog)) {
       assert.ok(text.includes(message), `${locale} ${id} is in the bundle`);
     }
   }
+});
+
+test("the retired no-reservation bicycle copy no longer ships", async () => {
+  assert.doesNotMatch(await readBundle(), /no reservation|ingen bokning|予約は不要/i);
 });
 
 test("the client never loads translations at runtime", async () => {

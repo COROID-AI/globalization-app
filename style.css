@@ -81,10 +81,12 @@ h2 {
 }
 time,
 small,
-#bikes {
+#bikes,
+#lock {
   color: #436073;
 }
-#bikes {
+#bikes,
+#lock {
   margin: 4px 0 0;
 }
 .layout {

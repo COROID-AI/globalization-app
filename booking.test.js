@@ -30,8 +30,8 @@ test("operational facts are unchanged from english-v1", () => {
   assert.deepEqual([...TAKEN], ["A3", "B1", "D2", "D3", "F4"]);
 });
 
-test("each sailing allows up to 2 bicycles", () => {
-  assert.equal(BICYCLES_PER_SAILING, 2);
+test("each sailing allows up to 1 bicycle", () => {
+  assert.equal(BICYCLES_PER_SAILING, 1);
 });
 
 test("passenger names in any script are accepted", () => {
