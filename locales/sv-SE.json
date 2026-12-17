@@ -1,0 +1,31 @@
+{
+  "title": "Northwake | Boka en överfart",
+  "language": "Språk",
+  "languageName": "Svenska",
+  "heading": "Välj dina platser",
+  "route": "Harbor Point till Gull Island",
+  "deck": "Passagerardäck",
+  "front": "Fören",
+  "seat": "Plats {seat}",
+  "available": "Ledig",
+  "selected": "Vald",
+  "taken": "Upptagen",
+  "summary": "Resesammanfattning",
+  "seatCount": {
+    "one": "{count} plats",
+    "other": "{count} platser"
+  },
+  "emptySelection": "Inga platser valda",
+  "passenger": "Passagerarens namn",
+  "passengerHint": "Fullständigt namn",
+  "postal": "Postnummer",
+  "postalHint": "T.ex. 114 55",
+  "total": "Totalt",
+  "hold": "Reservera platser",
+  "demo": "Endast demo. Använd påhittade uppgifter. Inga bokningar skickas och ingen betalning dras.",
+  "seatLimit": "Du kan reservera högst {limit} platser.",
+  "seatRequired": "Välj minst en plats.",
+  "invalidPassenger": "Ange ett giltigt passagerarnamn.",
+  "invalidPostal": "Ange ett postnummer i ett format som 114 55, 02108 eller 100-0001.",
+  "held": "Tack, {name}! Vi håller dina platser i {minutes} minuter."
+}

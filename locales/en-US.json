@@ -1,0 +1,31 @@
+{
+  "title": "Northwake | Book a crossing",
+  "language": "Language",
+  "languageName": "English (US)",
+  "heading": "Choose your seats",
+  "route": "Harbor Point to Gull Island",
+  "deck": "Passenger deck",
+  "front": "Front of ferry",
+  "seat": "Seat {seat}",
+  "available": "Available",
+  "selected": "Selected",
+  "taken": "Taken",
+  "summary": "Trip summary",
+  "seatCount": {
+    "one": "{count} seat",
+    "other": "{count} seats"
+  },
+  "emptySelection": "No seats selected",
+  "passenger": "Passenger name",
+  "passengerHint": "Full name",
+  "postal": "ZIP or postal code",
+  "postalHint": "e.g. 02108",
+  "total": "Total",
+  "hold": "Hold seats",
+  "demo": "Demo only. Use fictional details. No bookings are sent and no payment is taken.",
+  "seatLimit": "You can reserve up to {limit} seats.",
+  "seatRequired": "Select at least one seat.",
+  "invalidPassenger": "Enter a valid passenger name.",
+  "invalidPostal": "Enter a postal code in a format such as 02108, 114 55, or 100-0001.",
+  "held": "Thank you, {name}. Your seats are held for {minutes} minutes."
+}

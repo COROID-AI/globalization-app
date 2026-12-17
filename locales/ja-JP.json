@@ -1,0 +1,30 @@
+{
+  "title": "Northwake | フェリーを予約",
+  "language": "言語",
+  "languageName": "日本語",
+  "heading": "座席を選択",
+  "route": "Harbor Point発、Gull Island行き",
+  "deck": "旅客デッキ",
+  "front": "船首",
+  "seat": "座席 {seat}",
+  "available": "空席",
+  "selected": "選択済み",
+  "taken": "予約済み",
+  "summary": "ご利用内容",
+  "seatCount": {
+    "other": "{count}席"
+  },
+  "emptySelection": "座席が選択されていません",
+  "passenger": "乗客氏名",
+  "passengerHint": "氏名（フルネーム）",
+  "postal": "郵便番号",
+  "postalHint": "例：100-0001",
+  "total": "合計",
+  "hold": "座席を仮押さえする",
+  "demo": "これはデモです。架空の情報を入力してください。予約は送信されず、料金も請求されません。",
+  "seatLimit": "選べる座席は最大{limit}席です。",
+  "seatRequired": "座席を1席以上選択してください。",
+  "invalidPassenger": "乗客の氏名を正しく入力してください。",
+  "invalidPostal": "郵便番号は100-0001、114 55、02108のような形式で入力してください。",
+  "held": "{name}様、ありがとうございます。座席を{minutes}分間仮押さえしました。"
+}
