@@ -3,8 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Northwake | Book a crossing</title>
+    <title>Northwake</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      #root {
+        overflow-wrap: anywhere;
+      }
+      .layout > *,
+      .language {
+        min-inline-size: 0;
+        max-inline-size: 100%;
+      }
+      .language label {
+        font-size: 0.875rem;
+      }
+      #locale {
+        color: inherit;
+        font: inherit;
+        max-inline-size: 100%;
+        border: 1px solid #7996a3;
+        border-radius: 7px;
+        background: white;
+        padding: 6px;
+      }
+      #locale:focus-visible {
+        outline: 3px solid #b34413;
+        outline-offset: 3px;
+      }
+      #postal {
+        margin-block-end: 4px;
+      }
+      #postal-hint {
+        display: block;
+        margin-block-end: 20px;
+      }
+    </style>
     <script defer src="dist/app.js"></script>
   </head>
   <body>

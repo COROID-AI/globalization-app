@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "cli": {
+    "version": "1.24.0",
+    "sha256": "df0bc221dca7ae90336abf3621746f579bcf8540e07f47b99b56b35d0d4c0c48"
+  },
+  "sourceLocale": "en-US",
+  "targetLocales": [
+    "sv-SE",
+    "ja-JP"
+  ],
+  "derivedLocales": [],
+  "protectedTerms": [
+    "globalization-app",
+    "NW-204",
+    "Northwake"
+  ],
+  "localeInstructions": {},
+  "context": "Northwake is a fictional passenger ferry. Follow the localization brief in README.md, including dynamic messages and errors. Keep the sailing facts and restrictions. Readers book and check crossings in the US, Sweden and Japan.",
+  "catalogs": [
+    {
+      "id": "globalization-app",
+      "format": "i18next-json",
+      "keyStyle": "flat",
+      "source": "locales/{locale}.json",
+      "instructions": "Copy for the React booking demo. Keep the route from the origin to the destination. Preserve all three example postal codes exactly. Use short labels and natural wording for the seat count and 10-minute hold."
+    }
+  ],
+  "cacheDirectory": "tmp/coroid-i18n-cache",
+  "world": {
+    "formatter": "Intl.NumberFormat and Intl.DateTimeFormat with the reader's locale",
+    "translate": [
+      "message",
+      "messageParts"
+    ]
+  }
+}
