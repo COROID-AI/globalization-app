@@ -5,8 +5,6 @@
   "language": "Språk",
   "heading": "Välj dina säten",
   "route": "{{origin}} till {{destination}}",
-  "bikes_one": "Varje avgång tillåter upp till {{limit}} cykel. Ingen reservation behövs.",
-  "bikes_other": "Varje avgång tillåter upp till {{limit}} cyklar. Ingen reservation behövs.",
   "bicyclePolicy_one": "Varje avgång tillåter upp till {{limit}} cykel. Förbokning krävs.",
   "bicyclePolicy_other": "Varje avgång tillåter upp till {{limit}} cyklar. Förbokning krävs.",
   "lock": "Ta med eget lås.",
