@@ -31,10 +31,11 @@ const localizedCases = {
   "en-US": {
     counts: ["0 seats", "1 seat", "3 seats"],
     bikes: [
-      "Each sailing allows up to 1 bicycle. No reservation is required.",
-      "Each sailing allows up to 2 bicycles. No reservation is required.",
-      "Each sailing allows up to 1,000 bicycles. No reservation is required.",
+      "Each sailing allows up to 1 bicycle. Advance reservation is required.",
+      "Each sailing allows up to 2 bicycles. Advance reservation is required.",
+      "Each sailing allows up to 1,000 bicycles. Advance reservation is required.",
     ],
+    lock: "Bring your own lock.",
     totals: ["$0.00", "$124.50", "$373.50"],
     date: "Mar 28, 2027, 11:30 AM",
     empty: "No seats selected",
@@ -49,10 +50,11 @@ const localizedCases = {
   "sv-SE": {
     counts: ["0 platser", "1 plats", "3 platser"],
     bikes: [
-      "Högst 1 cykel får tas med per avgång. Ingen bokning krävs.",
-      "Högst 2 cyklar får tas med per avgång. Ingen bokning krävs.",
-      "Högst 1 000 cyklar får tas med per avgång. Ingen bokning krävs.",
+      "Högst 1 cykel får tas med per avgång. Cykelplats måste bokas i förväg.",
+      "Högst 2 cyklar får tas med per avgång. Cykelplats måste bokas i förväg.",
+      "Högst 1 000 cyklar får tas med per avgång. Cykelplats måste bokas i förväg.",
     ],
+    lock: "Ta med eget cykellås.",
     totals: ["0,00 kr", "1 290,00 kr", "3 870,00 kr"],
     date: "28 mars 2027 17:30",
     empty: "Inga platser valda",
@@ -67,10 +69,11 @@ const localizedCases = {
   "ja-JP": {
     counts: ["0席", "1席", "3席"],
     bikes: [
-      "自転車は各便につき1台まで持ち込めます。予約は不要です。",
-      "自転車は各便につき2台まで持ち込めます。予約は不要です。",
-      "自転車は各便につき1,000台まで持ち込めます。予約は不要です。",
+      "自転車は各便につき1台まで持ち込めます。事前予約が必要です。",
+      "自転車は各便につき2台まで持ち込めます。事前予約が必要です。",
+      "自転車は各便につき1,000台まで持ち込めます。事前予約が必要です。",
     ],
+    lock: "自転車用の鍵をご持参ください。",
     totals: ["￥0", "￥18,900", "￥56,700"],
     date: "2027/03/29 0:30",
     empty: "座席が選択されていません",
@@ -100,8 +103,9 @@ for (const [locale, expected] of Object.entries(localizedCases)) {
     assert.equal(message("seat", { seat: "A1" }), expected.seat);
   });
 
-  test(`${locale} bicycle policy uses the complete message and formats the limit`, () => {
+  test(`${locale} bicycle policy formats the limit and has a separate lock note`, () => {
     assert.deepEqual([1, 2, 1000].map((limit) => displaySpaces(bikes(limit))), expected.bikes);
+    assert.equal(message("lock"), expected.lock);
   });
 
   test(`${locale} booking validation, limit, and personalized confirmation`, () => {

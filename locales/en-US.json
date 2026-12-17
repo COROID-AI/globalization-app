@@ -5,9 +5,10 @@
   "heading": "Choose your seats",
   "route": "Harbor Point to Gull Island",
   "bikes": {
-    "one": "Each sailing allows up to {limit} bicycle. No reservation is required.",
-    "other": "Each sailing allows up to {limit} bicycles. No reservation is required."
+    "one": "Each sailing allows up to {limit} bicycle. Advance reservation is required.",
+    "other": "Each sailing allows up to {limit} bicycles. Advance reservation is required."
   },
+  "lock": "Bring your own lock.",
   "deck": "Passenger deck",
   "front": "Front of ferry",
   "seat": "Seat {seat}",

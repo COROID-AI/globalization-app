@@ -5,8 +5,9 @@
   "heading": "座席を選択",
   "route": "Harbor Point発、Gull Island行き",
   "bikes": {
-    "other": "自転車は各便につき{limit}台まで持ち込めます。予約は不要です。"
+    "other": "自転車は各便につき{limit}台まで持ち込めます。事前予約が必要です。"
   },
+  "lock": "自転車用の鍵をご持参ください。",
   "deck": "旅客デッキ",
   "front": "船首",
   "seat": "座席 {seat}",

@@ -5,7 +5,7 @@ import { createLocalization, departure, localeFromUrl, markets } from "./localiz
 
 const deck = Array.from("ABCDEF", (row) => [1, 2, 3, 4].map((n) => row + n));
 const taken = new Set(["A3", "B1", "D2", "D3", "F4"]);
-const bicycleLimit = 2;
+const bicycleLimit = 1;
 
 function setDocumentLocale(locale) {
   document.documentElement.lang = locale;
@@ -61,6 +61,7 @@ function Booking({ initialLocale }) {
         {date}
       </time>
       <p id="bikes">{bikes(bicycleLimit)}</p>
+      <p id="lock">{message("lock")}</p>
       <div className="layout">
         <section aria-label={message("deck")}>
           <div className="boat">
