@@ -23,6 +23,8 @@ const variables = {
   seat: ["seat"],
   bikes_one: ["limit"],
   bikes_other: ["limit"],
+  bicyclePolicy_one: ["limit"],
+  bicyclePolicy_other: ["limit"],
   count_one: ["count"],
   count_other: ["count"],
   seatLimit: ["limit"],
@@ -48,10 +50,14 @@ for (const [locale, catalog, currency, fare, timeZone, day, hour] of markets) {
   test(locale + " catalogue has complete messages and locale-appropriate plural forms", () => {
     const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
     const expectedKeys = [...requiredKeys, ...categories.map((category) => "count_" + category)];
-    // The source policy ships first. Any translated policy must have all of its plural forms.
-    if (locale === "en-US" || Object.keys(catalog).some((key) => key.startsWith("bikes_"))) {
+    // Retired policy keys may remain in target catalogs until CoRoid updates them.
+    if (locale !== "en-US" && Object.keys(catalog).some((key) => key.startsWith("bikes_"))) {
       expectedKeys.push(...categories.map((category) => "bikes_" + category));
     }
+    if (locale === "en-US" || Object.keys(catalog).some((key) => key.startsWith("bicyclePolicy_"))) {
+      expectedKeys.push(...categories.map((category) => "bicyclePolicy_" + category));
+    }
+    if (locale === "en-US" || Object.hasOwn(catalog, "lock")) expectedKeys.push("lock");
     assert.deepEqual(Object.keys(catalog).sort(), expectedKeys.sort());
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(value.trim(), key);
@@ -105,9 +111,24 @@ for (const [locale, catalog, currency, fare, timeZone, day, hour] of markets) {
 
 test("English bicycle policy formats the whole message for each limit", () => {
   const { formatBikes } = bookingMessages("en-US");
-  assert.equal(formatBikes(1), "Each sailing allows up to 1 bicycle. No reservation is required.");
-  assert.equal(formatBikes(2), "Each sailing allows up to 2 bicycles. No reservation is required.");
-  assert.equal(formatBikes(0), "Each sailing allows up to 0 bicycles. No reservation is required.");
+  assert.equal(formatBikes(1), "Each sailing allows up to 1 bicycle. Advance reservation is required.");
+  assert.equal(formatBikes(2), "Each sailing allows up to 2 bicycles. Advance reservation is required.");
+  assert.equal(formatBikes(0), "Each sailing allows up to 0 bicycles. Advance reservation is required.");
+});
+
+test("the current bicycle policy and separate lock note fall back to English pending translation", () => {
+  const source = bookingMessages("en-US");
+  assert.equal(source.message("lock"), "Bring your own lock.");
+  for (const [locale, catalog] of markets.slice(1)) {
+    const booking = bookingMessages(locale);
+    for (const limit of [0, 1, 2]) {
+      const category = new Intl.PluralRules(locale).select(limit);
+      const translation = catalog["bicyclePolicy_" + category];
+      const count = new Intl.NumberFormat(locale).format(limit);
+      assert.equal(booking.formatBikes(limit), translation?.replace("{{limit}}", count) ?? source.formatBikes(limit), locale);
+    }
+    assert.equal(booking.message("lock"), catalog.lock ?? source.message("lock"), locale);
+  }
 });
 
 test("booking validates Unicode names and accepts the three postal formats in every language", () => {

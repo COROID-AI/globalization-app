@@ -75,8 +75,10 @@
     const sailing = "2027-03-28T15:30:00Z";
     const expected = new Intl.DateTimeFormat(locale, { timeZone, dateStyle: "medium", timeStyle: "short" }).format(new Date(sailing));
     assert(text("#when") === expected && get("#when").dateTime === sailing, "localized sailing time for " + locale);
+    assert(get("#bikes").nextElementSibling === get("#lock") && text("#lock"), "separate lock note follows the bicycle policy");
     if (locale === "en-US") {
-      assert(text("#bikes") === "Each sailing allows up to 2 bicycles. No reservation is required.", "complete English bicycle policy");
+      assert(text("#bikes") === "Each sailing allows up to 1 bicycle. Advance reservation is required.", "complete English bicycle policy");
+      assert(text("#lock") === "Bring your own lock.", "English lock note");
     }
     assert(get("#A1").getAttribute("aria-label").includes("A1"), "seat has a named accessible label");
     assert(get("section").getAttribute("aria-label"), "deck has an accessible label");

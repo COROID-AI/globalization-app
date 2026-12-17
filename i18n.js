@@ -52,7 +52,7 @@ export function bookingMessages(locale) {
     message,
     messageParts,
     formatCount: (count) => formatPluralMessage("count", count, "count"),
-    formatBikes: (limit) => formatPluralMessage("bikes", limit, "limit"),
+    formatBikes: (limit) => formatPluralMessage("bicyclePolicy", limit, "limit"),
     formatTotal: (count) => price.format(count * fare),
     formatDeparture: () => date.format(new Date(departure)),
     formatSeats: (seats) => list.format(seats),

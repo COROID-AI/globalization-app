@@ -12,7 +12,7 @@ import {
 const deck = Array.from("ABCDEF", (row) => [1, 2, 3, 4].map((n) => row + n));
 const taken = new Set(["A3", "B1", "D2", "D3", "F4"]);
 const route = { origin: "Harbor Point", destination: "Gull Island" };
-const bikeLimit = 2;
+const bikeLimit = 1;
 const seatLimit = 6;
 const holdMinutes = 10;
 const languageOptions = locales.map((locale) => [
@@ -102,6 +102,7 @@ function Booking() {
         {formatDeparture()}
       </time>
       <p id="bikes">{formatBikes(bikeLimit)}</p>
+      <p id="lock">{message("lock")}</p>
       <div className="layout">
         <section aria-label={message("deck")}>
           <div className="boat">
