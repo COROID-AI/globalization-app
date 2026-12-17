@@ -5,6 +5,7 @@
   "language": "言語",
   "heading": "座席を選択",
   "route": "{{origin}} から {{destination}}",
+  "bikes_other": "各便では最大{{limit}}台の自転車をご利用いただけます。予約は不要です。",
   "deck": "客席デッキ",
   "front": "フェリーの前方",
   "seat": "座席 {{seat}}",

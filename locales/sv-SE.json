@@ -5,6 +5,8 @@
   "language": "Språk",
   "heading": "Välj dina säten",
   "route": "{{origin}} till {{destination}}",
+  "bikes_one": "Varje avgång tillåter upp till {{limit}} cykel. Ingen reservation behövs.",
+  "bikes_other": "Varje avgång tillåter upp till {{limit}} cyklar. Ingen reservation behövs.",
   "deck": "Passagerardäck",
   "front": "Framsidan av färjan",
   "seat": "Säte {{seat}}",
