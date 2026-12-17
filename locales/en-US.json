@@ -5,6 +5,8 @@
   "language": "Language",
   "heading": "Choose your seats",
   "route": "{{origin}} to {{destination}}",
+  "bikes_one": "Each sailing allows up to {{limit}} bicycle. No reservation is required.",
+  "bikes_other": "Each sailing allows up to {{limit}} bicycles. No reservation is required.",
   "deck": "Passenger deck",
   "front": "Front of the ferry",
   "seat": "Seat {{seat}}",

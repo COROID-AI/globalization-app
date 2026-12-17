@@ -4,6 +4,7 @@ import japanese from "./locales/ja-JP.json" with { type: "json" };
 
 export const sourceLocale = "en-US";
 export const departure = "2027-03-28T15:30:00Z";
+const sourcePlural = new Intl.PluralRules(sourceLocale);
 const markets = {
   "en-US": { catalog: english, fare: 124.5, currency: "USD", timeZone: "America/New_York" },
   "sv-SE": { catalog: swedish, fare: 1290, currency: "SEK", timeZone: "Europe/Stockholm" },
@@ -28,8 +29,8 @@ export function bookingMessages(locale) {
   const plural = new Intl.PluralRules(locale);
   const list = new Intl.ListFormat(locale, { type: "unit" });
 
-  function messageParts(key, values = {}) {
-    const template = Object.hasOwn(catalog, key) ? catalog[key] : english[key];
+  function messageParts(key, values = {}, fallbackKey = key) {
+    const template = Object.hasOwn(catalog, key) ? catalog[key] : english[fallbackKey];
     return template.split(/{{\s*(\w+)\s*}}/g).map((part, index) => (
       index % 2 ? values[part] : part
     ));
@@ -39,12 +40,19 @@ export function bookingMessages(locale) {
     return messageParts(key, values).join("");
   }
 
+  function formatPluralMessage(key, value, placeholder) {
+    return messageParts(
+      `${key}_${plural.select(value)}`,
+      { [placeholder]: number.format(value) },
+      `${key}_${sourcePlural.select(value)}`,
+    ).join("");
+  }
+
   return {
     message,
     messageParts,
-    formatCount: (count) => message("count_" + plural.select(count), {
-      count: number.format(count),
-    }),
+    formatCount: (count) => formatPluralMessage("count", count, "count"),
+    formatBikes: (limit) => formatPluralMessage("bikes", limit, "limit"),
     formatTotal: (count) => price.format(count * fare),
     formatDeparture: () => date.format(new Date(departure)),
     formatSeats: (seats) => list.format(seats),

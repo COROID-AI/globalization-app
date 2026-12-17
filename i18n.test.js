@@ -21,6 +21,8 @@ const markets = [
 const variables = {
   route: ["destination", "origin"],
   seat: ["seat"],
+  bikes_one: ["limit"],
+  bikes_other: ["limit"],
   count_one: ["count"],
   count_other: ["count"],
   seatLimit: ["limit"],
@@ -46,6 +48,10 @@ for (const [locale, catalog, currency, fare, timeZone, day, hour] of markets) {
   test(locale + " catalogue has complete messages and locale-appropriate plural forms", () => {
     const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
     const expectedKeys = [...requiredKeys, ...categories.map((category) => "count_" + category)];
+    // The source policy ships first. Any translated policy must have all of its plural forms.
+    if (locale === "en-US" || Object.keys(catalog).some((key) => key.startsWith("bikes_"))) {
+      expectedKeys.push(...categories.map((category) => "bikes_" + category));
+    }
     assert.deepEqual(Object.keys(catalog).sort(), expectedKeys.sort());
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(value.trim(), key);
@@ -96,6 +102,13 @@ for (const [locale, catalog, currency, fare, timeZone, day, hour] of markets) {
     assert.doesNotMatch(confirmation, /[{}]/);
   });
 }
+
+test("English bicycle policy formats the whole message for each limit", () => {
+  const { formatBikes } = bookingMessages("en-US");
+  assert.equal(formatBikes(1), "Each sailing allows up to 1 bicycle. No reservation is required.");
+  assert.equal(formatBikes(2), "Each sailing allows up to 2 bicycles. No reservation is required.");
+  assert.equal(formatBikes(0), "Each sailing allows up to 0 bicycles. No reservation is required.");
+});
 
 test("booking validates Unicode names and accepts the three postal formats in every language", () => {
   for (const name of ["Åsa Öberg", "山田 太郎", "Anne-Marie O’Neil", "Jose\u0301", "サトウ・ハナ", "ليلى"]) {
