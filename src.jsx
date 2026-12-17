@@ -1,54 +1,116 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import {
+  bookingMessages,
+  departure,
+  localeFromSearch,
+  locales,
+  validPassenger,
+  validPostal,
+} from "./i18n.js";
+
 const deck = Array.from("ABCDEF", (row) => [1, 2, 3, 4].map((n) => row + n));
 const taken = new Set(["A3", "B1", "D2", "D3", "F4"]);
+const route = { origin: "Harbor Point", destination: "Gull Island" };
+const seatLimit = 6;
+const holdMinutes = 10;
+const languageOptions = locales.map((locale) => [
+  locale,
+  new Intl.DisplayNames(locale, { type: "language" }).of(locale.split("-")[0]),
+]);
+
 function Booking() {
+  const [locale, setLocale] = useState(() => localeFromSearch(location.search));
   const [seats, select] = useState([]);
-  const [message, notify] = useState("");
+  const [status, notify] = useState(null);
+  const composing = useRef(new Set());
+  const {
+    message, messageParts, formatCount, formatTotal, formatDeparture, formatSeats, formatNumber,
+  } = useMemo(() => bookingMessages(locale), [locale]);
+
+  useEffect(() => {
+    function restoreLocale() {
+      setLocale(localeFromSearch(location.search));
+    }
+    window.addEventListener("popstate", restoreLocale);
+    return () => window.removeEventListener("popstate", restoreLocale);
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.title = message("title");
+  }, [locale, message]);
+
+  function changeLocale(event) {
+    const nextLocale = event.currentTarget.value;
+    const url = new URL(location.href);
+    url.searchParams.set("locale", nextLocale);
+    history.pushState(history.state, "", url);
+    setLocale(nextLocale);
+  }
+
   function toggle(seat) {
-    notify("");
+    notify(null);
     if (seats.includes(seat)) select(seats.filter((id) => id !== seat));
-    else if (seats.length < 6) select([...seats, seat]);
-    else notify("You can reserve up to 6 seats.");
+    else if (seats.length < seatLimit) select([...seats, seat]);
+    else notify({ key: "seatLimit" });
   }
-  function confirm(e) {
-    e.preventDefault();
-    const data = new FormData(e.target);
-    const name = data.get("passenger").trim();
-    if (!seats.length) return notify("Select at least one seat.");
-    if (!/^[A-Za-z .'-]+$/.test(name))
-      return notify("Enter a valid passenger name.");
-    if (!/^\d{5}$/.test(data.get("postal")))
-      return notify("Enter a five-digit ZIP code.");
-    notify("Thank you, " + name + ". Your seats are held for 10 minutes.");
+
+  function preventComposingEnter(event) {
+    if (event.key === "Enter" &&
+        (composing.current.size || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)) {
+      event.preventDefault();
+    }
   }
+
+  function confirm(event) {
+    event.preventDefault();
+    if (composing.current.size || event.nativeEvent.isComposing) return;
+    if (!seats.length) return notify({ key: "noSeats" });
+    const data = new FormData(event.currentTarget);
+    const passenger = data.get("passenger").trim();
+    if (!validPassenger(passenger)) return notify({ key: "invalidPassenger" });
+    if (!validPostal(data.get("postal"))) return notify({ key: "invalidPostal" });
+    notify({ key: "confirmation", passenger });
+  }
+
+  function isolatedMessage(key, values) {
+    return messageParts(key, values).map((part, index) => (
+      index % 2 ? <bdi key={index}>{part}</bdi> : part
+    ));
+  }
+
   return (
     <>
       <header>
-        <strong>≋ Northwake</strong>
-        <span>NW-204</span>
+        <strong><span aria-hidden="true">≋ </span><bdi>{message("brand")}</bdi></strong>
+        <span><bdi>{message("crossing")}</bdi></span>
+        <div className="language">
+          <label htmlFor="locale">{message("language")}</label>
+          <select id="locale" value={locale} onChange={changeLocale}>
+            {languageOptions.map(([tag, name]) => (
+              <option key={tag} value={tag} lang={tag}>{name}</option>
+            ))}
+          </select>
+        </div>
       </header>
-      <h1>Choose your seats</h1>
-      <p id="route">Harbor Point to Gull Island</p>
-      <time id="when">
-        {new Date("2027-03-28T15:30:00Z").toLocaleString("en-US", {
-          timeZone: "America/New_York",
-          dateStyle: "medium",
-          timeStyle: "short",
-        })}
+      <h1>{message("heading")}</h1>
+      <p id="route">{isolatedMessage("route", route)}</p>
+      <time id="when" dateTime={departure}>
+        {formatDeparture()}
       </time>
       <div className="layout">
-        <section aria-label="Passenger deck">
+        <section aria-label={message("deck")}>
           <div className="boat">
-            <p>Front of ferry</p>
+            <p>{message("front")}</p>
             {deck.map((row) => (
-              <div className="row" key={row[0]}>
+              <div className="row" dir="ltr" key={row[0]}>
                 {row.map((seat) => (
                   <button
                     type="button"
                     className="seat"
                     id={seat}
-                    aria-label={"Seat " + seat}
+                    aria-label={message("seat", { seat })}
                     key={seat}
                     disabled={taken.has(seat)}
                     aria-pressed={seats.includes(seat)}
@@ -61,45 +123,54 @@ function Booking() {
             ))}
           </div>
           <div className="legend">
-            <span>Available</span>
-            <span>Selected</span>
-            <span>Taken</span>
+            <span>{message("available")}</span>
+            <span>{message("selected")}</span>
+            <span>{message("taken")}</span>
           </div>
         </section>
-        <form onSubmit={confirm} onChange={() => notify("")}>
-          <h2>Trip summary</h2>
-          <p id="count">
-            {seats.length}
-            {seats.length === 1 ? " seat" : " seats"}
-          </p>
+        <form
+          onSubmit={confirm}
+          onChange={() => notify(null)}
+          onCompositionStart={(event) => composing.current.add(event.target)}
+          onCompositionEnd={(event) => composing.current.delete(event.target)}
+          onKeyDown={preventComposingEnter}
+        >
+          <h2>{message("summary")}</h2>
+          <p id="count">{formatCount(seats.length)}</p>
           <p id="selection">
-            {seats.length ? seats.join(", ") : "No seats selected"}
+            {seats.length ? <bdi dir="ltr">{formatSeats(seats)}</bdi> : message("emptySelection")}
           </p>
-          <label htmlFor="passenger">Passenger name</label>
+          <label htmlFor="passenger">{message("passengerLabel")}</label>
           <input
             id="passenger"
             name="passenger"
-            placeholder="Full name"
+            placeholder={message("passengerHint")}
             autoComplete="off"
+            dir="auto"
           />
-          <label htmlFor="postal">ZIP code</label>
+          <label htmlFor="postal">{message("postalLabel")}</label>
           <input
             id="postal"
             name="postal"
-            placeholder="Five digits"
+            aria-describedby="postal-hint"
             autoComplete="off"
+            dir="auto"
           />
+          <small id="postal-hint">{message("postalHint")}</small>
           <div className="bill">
-            <b>Total</b>
-            <output id="total">
-              {"$" + (seats.length * 124.5).toFixed(2)}
-            </output>
+            <b>{message("total")}</b>
+            <output id="total"><bdi>{formatTotal(seats.length)}</bdi></output>
           </div>
-          <button id="hold">Hold seats</button>
+          <button type="submit" id="hold">{message("hold")}</button>
           <p role="status" id="status">
-            {message}
+            {status?.key === "confirmation"
+              ? isolatedMessage(status.key, {
+                passenger: status.passenger,
+                minutes: formatNumber(holdMinutes),
+              })
+              : status && message(status.key, { limit: formatNumber(seatLimit) })}
           </p>
-          <small>Demo only. No payment is taken.</small>
+          <small>{message("demo")}</small>
         </form>
       </div>
     </>
