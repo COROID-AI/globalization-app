@@ -4,6 +4,10 @@
   "languageName": "Svenska",
   "heading": "Välj dina platser",
   "route": "Harbor Point till Gull Island",
+  "bikes": {
+    "one": "Högst {limit} cykel får tas med per avgång. Ingen bokning krävs.",
+    "other": "Högst {limit} cyklar får tas med per avgång. Ingen bokning krävs."
+  },
   "deck": "Passagerardäck",
   "front": "Fören",
   "seat": "Plats {seat}",

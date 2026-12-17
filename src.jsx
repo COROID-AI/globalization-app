@@ -5,6 +5,7 @@ import { createLocalization, departure, localeFromUrl, markets } from "./localiz
 
 const deck = Array.from("ABCDEF", (row) => [1, 2, 3, 4].map((n) => row + n));
 const taken = new Set(["A3", "B1", "D2", "D3", "F4"]);
+const bicycleLimit = 2;
 
 function setDocumentLocale(locale) {
   document.documentElement.lang = locale;
@@ -15,7 +16,7 @@ function Booking({ initialLocale }) {
   const [locale, setLocale] = useState(initialLocale);
   const [{ seats, notice }, setBooking] = useState(initialBooking);
   const composing = useRef(false);
-  const { message, date, seatCount, selection, total } = useMemo(
+  const { message, date, seatCount, bikes, selection, total } = useMemo(
     () => createLocalization(locale),
     [locale],
   );
@@ -59,6 +60,7 @@ function Booking({ initialLocale }) {
       <time id="when" dateTime={departure}>
         {date}
       </time>
+      <p id="bikes">{bikes(bicycleLimit)}</p>
       <div className="layout">
         <section aria-label={message("deck")}>
           <div className="boat">

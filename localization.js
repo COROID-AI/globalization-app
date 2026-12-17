@@ -36,10 +36,15 @@ export function createLocalization(locale) {
 
   const message = (key, values = {}) => interpolate(catalog[key], values);
 
+  function pluralMessage(key, count, placeholder) {
+    const variants = catalog[key];
+    return interpolate(variants[plurals.select(count)] ?? variants.other, { [placeholder]: count });
+  }
+
   return {
     message,
-    seatCount: (count) =>
-      interpolate(catalog.seatCount[plurals.select(count)] ?? catalog.seatCount.other, { count }),
+    seatCount: (count) => pluralMessage("seatCount", count, "count"),
+    bikes: (limit) => pluralMessage("bikes", limit, "limit"),
     selection: (seats) => (seats.length ? list.format(seats) : message("emptySelection")),
     total: (count) => money.format(count * fare),
     date: date.format(new Date(departure)),

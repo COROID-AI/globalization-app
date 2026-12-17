@@ -5,17 +5,19 @@ import { createLocalization, departure, markets } from "./localization.js";
 
 test("catalogs cover every English message and keep the named placeholders", () => {
   const source = markets["en-US"].catalog;
+  const pluralPlaceholders = { bikes: ["limit"], seatCount: ["count"] };
   const placeholders = (message) => [...message.matchAll(/\{(\w+)\}/g)]
     .map(([, name]) => name).sort();
 
   for (const [locale, { catalog }] of Object.entries(markets)) {
     assert.deepEqual(Object.keys(catalog).sort(), Object.keys(source).sort(), locale);
     for (const [key, message] of Object.entries(source)) {
-      if (key === "seatCount") {
+      if (typeof message === "object") {
         const categories = new Intl.PluralRules(locale).resolvedOptions().pluralCategories;
-        assert.deepEqual(Object.keys(catalog.seatCount).sort(), categories.sort(), locale);
-        for (const variant of Object.values(catalog.seatCount)) {
-          assert.deepEqual(placeholders(variant), ["count"], locale);
+        assert.deepEqual(Object.keys(catalog[key]).sort(), categories.sort(), `${locale} ${key}`);
+        for (const variant of Object.values(catalog[key])) {
+          assert.ok(variant.trim(), `${locale} ${key}`);
+          assert.deepEqual(placeholders(variant), pluralPlaceholders[key], `${locale} ${key}`);
         }
       } else {
         assert.ok(catalog[key].trim(), `${locale} ${key}`);
@@ -28,6 +30,11 @@ test("catalogs cover every English message and keep the named placeholders", () 
 const localizedCases = {
   "en-US": {
     counts: ["0 seats", "1 seat", "3 seats"],
+    bikes: [
+      "Each sailing allows up to 1 bicycle. No reservation is required.",
+      "Each sailing allows up to 2 bicycles. No reservation is required.",
+      "Each sailing allows up to 1,000 bicycles. No reservation is required.",
+    ],
     totals: ["$0.00", "$124.50", "$373.50"],
     date: "Mar 28, 2027, 11:30 AM",
     empty: "No seats selected",
@@ -41,6 +48,11 @@ const localizedCases = {
   },
   "sv-SE": {
     counts: ["0 platser", "1 plats", "3 platser"],
+    bikes: [
+      "Högst 1 cykel får tas med per avgång. Ingen bokning krävs.",
+      "Högst 2 cyklar får tas med per avgång. Ingen bokning krävs.",
+      "Högst 1 000 cyklar får tas med per avgång. Ingen bokning krävs.",
+    ],
     totals: ["0,00 kr", "1 290,00 kr", "3 870,00 kr"],
     date: "28 mars 2027 17:30",
     empty: "Inga platser valda",
@@ -54,6 +66,11 @@ const localizedCases = {
   },
   "ja-JP": {
     counts: ["0席", "1席", "3席"],
+    bikes: [
+      "自転車は各便につき1台まで持ち込めます。予約は不要です。",
+      "自転車は各便につき2台まで持ち込めます。予約は不要です。",
+      "自転車は各便につき1,000台まで持ち込めます。予約は不要です。",
+    ],
     totals: ["￥0", "￥18,900", "￥56,700"],
     date: "2027/03/29 0:30",
     empty: "座席が選択されていません",
@@ -70,7 +87,7 @@ const localizedCases = {
 const displaySpaces = (text) => text.replace(/[\u00a0\u202f]/g, " ");
 
 for (const [locale, expected] of Object.entries(localizedCases)) {
-  const { date, message, seatCount, selection, total } = createLocalization(locale);
+  const { date, message, seatCount, bikes, selection, total } = createLocalization(locale);
 
   test(`${locale} counts, market fares, departure, seat list, and accessible seat name`, () => {
     assert.equal(departure, "2027-03-28T15:30:00Z");
@@ -81,6 +98,10 @@ for (const [locale, expected] of Object.entries(localizedCases)) {
     assert.equal(selection(["A1"]), "A1");
     assert.equal(selection(["A1", "B2", "C3"]), expected.list);
     assert.equal(message("seat", { seat: "A1" }), expected.seat);
+  });
+
+  test(`${locale} bicycle policy uses the complete message and formats the limit`, () => {
+    assert.deepEqual([1, 2, 1000].map((limit) => displaySpaces(bikes(limit))), expected.bikes);
   });
 
   test(`${locale} booking validation, limit, and personalized confirmation`, () => {
